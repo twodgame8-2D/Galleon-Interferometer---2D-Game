@@ -80,6 +80,11 @@
       obstacles: [{ x: 40, y: 520, w: 36, h: 40, label: 'Cargo Crate' }],
       safeZones: [],
       emitters: [{ id: 'E1', x: 220, y: 360, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
+      channelPaths: [
+        { x1: 220, y1: 360, x2: 860, y2: 360 },
+        { x1: 440, y1: 360, x2: 860, y2: 200 },
+        { x1: 860, y1: 360, x2: 860, y2: 200 },
+      ],
       splitters: [
         makeSplitter(
           'S1',
@@ -114,6 +119,15 @@
       obstacles: [{ x: 600, y: 520, w: 42, h: 42, label: 'Brass Valve' }],
       safeZones: [],
       emitters: [{ id: 'E1', x: 180, y: 250, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
+      channelPaths: [
+        { x1: 180, y1: 250, x2: 880, y2: 250 },
+        { x1: 360, y1: 250, x2: 360, y2: 440 },
+        { x1: 360, y1: 440, x2: 880, y2: 440 },
+        { x1: 360, y1: 250, x2: 880, y2: 120 },
+        { x1: 880, y1: 250, x2: 880, y2: 120 },
+        { x1: 360, y1: 440, x2: 880, y2: 310 },
+        { x1: 880, y1: 440, x2: 880, y2: 310 },
+      ],
       splitters: [
         makeSplitter(
           'S1',
@@ -170,6 +184,12 @@
       obstacles: [],
       safeZones: [{ x: 480, y: 450, w: 110, h: 115, label: 'SAFE ZONE' }],
       emitters: [{ id: 'E1', x: 180, y: 360, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
+      channelPaths: [
+        { x1: 180, y1: 360, x2: 880, y2: 360 },
+        { x1: 380, y1: 360, x2: 380, y2: 180 },
+        { x1: 380, y1: 180, x2: 880, y2: 180 },
+        { x1: 880, y1: 360, x2: 880, y2: 180 },
+      ],
       splitters: [
         makeSplitter(
           'S1',
@@ -224,6 +244,16 @@
       obstacles: [{ x: 240, y: 520, w: 38, h: 42, label: 'Gear Housing' }],
       safeZones: [{ x: 520, y: 450, w: 110, h: 115, label: 'SAFE ZONE' }],
       emitters: [{ id: 'E1', x: 160, y: 260, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
+      channelPaths: [
+        { x1: 160, y1: 260, x2: 860, y2: 260 },
+        { x1: 360, y1: 260, x2: 360, y2: 120 },
+        { x1: 360, y1: 120, x2: 860, y2: 120 },
+        { x1: 860, y1: 260, x2: 860, y2: 120 },
+        { x1: 360, y1: 260, x2: 360, y2: 440 },
+        { x1: 360, y1: 440, x2: 860, y2: 440 },
+        { x1: 580, y1: 440, x2: 860, y2: 290 },
+        { x1: 860, y1: 440, x2: 860, y2: 290 },
+      ],
       splitters: [
         makeSplitter(
           'S1',
@@ -305,6 +335,18 @@
       obstacles: [],
       safeZones: [{ x: 480, y: 455, w: 115, h: 110, label: 'SAFE ZONE' }],
       emitters: [{ id: 'E1', x: 150, y: 220, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
+      channelPaths: [
+        { x1: 150, y1: 220, x2: 890, y2: 220 },
+        { x1: 330, y1: 220, x2: 330, y2: 520 },
+        { x1: 330, y1: 370, x2: 890, y2: 370 },
+        { x1: 330, y1: 520, x2: 890, y2: 520 },
+        { x1: 330, y1: 220, x2: 890, y2: 100 },
+        { x1: 890, y1: 220, x2: 890, y2: 100 },
+        { x1: 330, y1: 370, x2: 890, y2: 250 },
+        { x1: 890, y1: 370, x2: 890, y2: 250 },
+        { x1: 330, y1: 520, x2: 890, y2: 400 },
+        { x1: 890, y1: 520, x2: 890, y2: 400 },
+      ],
       splitters: [
         makeSplitter(
           'S1',

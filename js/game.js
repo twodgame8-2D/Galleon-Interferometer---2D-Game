@@ -120,6 +120,26 @@
         ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
       });
 
+      // Physical brass/cyan channel conduits
+      (level.channelPaths || []).forEach((p) => {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(135, 88, 63, 0.55)';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(p.x1, p.y1);
+        ctx.lineTo(p.x2, p.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(16, 59, 74, 0.85)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(p.x1, p.y1);
+        ctx.lineTo(p.x2, p.y2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
       // Wave Beams with directional arrows & travelling wave pulses
       waveSol.segments.forEach((seg) => {
         ctx.save();
