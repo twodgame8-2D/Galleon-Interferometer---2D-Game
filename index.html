@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galleon Interferometer – The Sunken Quest</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="stage-frame" aria-label="Galleon Interferometer Game Stage">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- STORY_INTRO OVERLAY -->
+      <div id="story-intro-screen" class="overlay hidden" role="region" aria-label="Story Introduction">
+        <div class="intro-topbar">
+          <span id="intro-scene-badge" class="brass-pill">SCENE I · THE SUNKEN GALLEON</span>
+          <button id="btn-skip-intro" class="brass-btn small-btn" type="button">Skip Intro ⏭</button>
+        </div>
+        <div id="intro-title-card" class="intro-title-card hidden">
+          <p class="eyebrow">THE SUNKEN QUEST</p>
+          <h1>GALLEON INTERFEROMETER</h1>
+          <p class="tagline">“Silence is Survival. Precision is Power.”</p>
+        </div>
+        <div class="intro-subtitle-box">
+          <p id="intro-subtitle-text"></p>
+          <div class="intro-progress-track">
+            <div id="intro-progress-fill" class="intro-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN_MENU OVERLAY -->
+      <div id="main-menu-screen" class="overlay hidden" role="dialog" aria-label="Main Menu">
+        <div class="menu-card">
+          <div class="crest-row">
+            <span class="crest-line"></span>
+            <span class="crest-icon">⚓</span>
+            <span class="crest-line"></span>
+          </div>
+          <p class="eyebrow">THE SUNKEN QUEST</p>
+          <h1 class="menu-title">GALLEON<br />INTERFEROMETER</h1>
+          <p class="menu-tagline">All 5 Chambers · Easy Explorer Edition</p>
+
+          <div class="menu-buttons">
+            <button id="btn-play-game" class="brass-btn primary-btn" type="button">Start Adventure</button>
+            <button id="btn-continue-game" class="brass-btn" type="button">Continue</button>
+            <button id="btn-level-select" class="brass-btn" type="button">Level Selection</button>
+            <button id="btn-controls-menu" class="brass-btn" type="button">Controls &amp; Guide</button>
+            <button id="btn-settings-menu" class="brass-btn" type="button">Audio &amp; Settings</button>
+            <button id="btn-replay-intro" class="brass-btn small-btn" type="button">Replay Story Intro</button>
+          </div>
+          <p id="menu-save-summary" class="menu-save-summary">Progress: 0 / 5 Chambers Restored</p>
+        </div>
+      </div>
+
+      <!-- LEVEL_SELECTION OVERLAY -->
+      <div id="level-select-screen" class="overlay hidden" role="dialog" aria-label="Level Selection">
+        <div class="modal-panel wide-panel">
+          <div class="modal-header">
+            <span class="easy-badge">★ EASY MODE · ALL 5 CHAMBERS</span>
+            <h2>EXPEDITION CHAMBERS</h2>
+            <p class="modal-sub">Select any unlocked chamber to balance its wave channels</p>
+          </div>
+          <div id="level-cards-grid" class="level-cards-grid"></div>
+          <div class="modal-footer">
+            <button id="btn-level-back" class="brass-btn" type="button">← Back to Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLS OVERLAY -->
+      <div id="controls-screen" class="overlay hidden" role="dialog" aria-label="Controls and Guide">
+        <div class="modal-panel">
+          <div class="modal-header">
+            <h2>EXPLORER CONTROLS</h2>
+            <p class="modal-sub">Keyboard and mouse controls for every chamber</p>
+          </div>
+          <ul class="controls-list">
+            <li><kbd>WASD</kbd> / <kbd>Arrow Keys</kbd> — Move the underwater explorer</li>
+            <li><kbd>E</kbd> — Interact with nearby machinery &amp; exit hatch</li>
+            <li><kbd>Space</kbd> — Interact with nearby switches (rotates mirror +45°)</li>
+            <li><kbd>Mouse Click</kbd> — Select &amp; toggle switches or mirrors</li>
+            <li><kbd>Mouse Drag</kbd> — Drag wave-splitters along rigging tracks</li>
+            <li><kbd>R</kbd> — Restart current level immediately</li>
+            <li><kbd>Esc</kbd> — Pause / Resume game</li>
+          </ul>
+          <div class="modal-footer">
+            <button id="btn-controls-back" class="brass-btn" type="button">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS OVERLAY -->
+      <div id="settings-screen" class="overlay hidden" role="dialog" aria-label="Audio and Settings">
+        <div class="modal-panel">
+          <div class="modal-header">
+            <h2>AUDIO &amp; SETTINGS</h2>
+            <p class="modal-sub">Adjust underwater ambience, SFX, and explorer hints</p>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row" for="setting-volume">
+              <span>Master Volume</span>
+              <div class="setting-control">
+                <input id="setting-volume" type="range" min="0" max="100" value="70" />
+                <span id="setting-volume-label" class="value-pill">70%</span>
+              </div>
+            </label>
+            <label class="setting-row" for="setting-mute">
+              <span>Mute All Audio</span>
+              <input id="setting-mute" type="checkbox" />
+            </label>
+            <label class="setting-row" for="setting-music">
+              <span>Background Underwater Ambience</span>
+              <input id="setting-music" type="checkbox" checked />
+            </label>
+            <label class="setting-row" for="setting-hints">
+              <span>Show Helpful Puzzle Hints</span>
+              <input id="setting-hints" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="modal-footer space-between">
+            <button id="btn-reset-save" class="brass-btn danger-btn small-btn" type="button">Reset Progress</button>
+            <button id="btn-settings-back" class="brass-btn" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAYING HUD OVERLAY -->
+      <div id="gameplay-hud" class="hud-overlay hidden" aria-label="Gameplay HUD">
+        <div class="hud-topbar">
+          <div class="hud-box">
+            <div id="hud-level-title" class="hud-level-title">LEVEL 1 · THE FORGOTTEN DECK</div>
+            <div id="hud-objective" class="hud-objective">Align the wave-splitter and cancel the ripple.</div>
+          </div>
+
+          <div class="hud-box hud-center-box">
+            <div class="hud-progress-row">
+              <span>Channels Balanced</span>
+              <strong id="hud-progress-text">0 / 1</strong>
+            </div>
+            <div class="hud-meter-track">
+              <div id="hud-progress-fill" class="hud-meter-fill"></div>
+            </div>
+            <div id="hud-channel-status" class="hud-channel-status">Channel 1: Unbalanced</div>
+          </div>
+
+          <div class="hud-box hud-right-box">
+            <div class="hud-meta-row">
+              <span id="hud-mirror-info" class="hud-chip">M1: 45°</span>
+              <span id="hud-timer" class="hud-chip">⏱ 120s</span>
+            </div>
+            <div class="hud-meta-row">
+              <span id="hud-ballast-warning" class="hud-chip safe">Ballast: Safe</span>
+              <button id="btn-hud-restart" class="brass-btn small-btn" type="button" title="Restart (R)">↻</button>
+              <button id="btn-hud-pause" class="brass-btn small-btn" type="button" title="Pause (Esc)">⏸</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="hud-hint-banner" class="hud-hint-banner hidden">
+          <span class="hint-tag">HINT</span>
+          <span id="hud-hint-text"></span>
+        </div>
+
+        <div class="hud-bottom">
+          <div id="hud-interact-prompt" class="hud-interact-prompt hidden"></div>
+          <div class="hud-controls-strip">
+            <span><kbd>WASD/Arrows</kbd> Move</span>
+            <span><kbd>E</kbd> Interact</span>
+            <span><kbd>Space</kbd> Switch (+45°)</span>
+            <span><kbd>Drag</kbd> Move Splitter</span>
+            <span><kbd>R</kbd> Restart</span>
+            <span><kbd>Esc</kbd> Pause</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSED OVERLAY -->
+      <div id="pause-screen" class="overlay hidden" role="dialog" aria-label="Game Paused">
+        <div class="modal-panel compact-panel">
+          <h2>GAME PAUSED</h2>
+          <p id="pause-level-label" class="modal-sub">Level 1 – The Forgotten Deck</p>
+          <div class="menu-buttons">
+            <button id="btn-pause-resume" class="brass-btn primary-btn" type="button">Resume</button>
+            <button id="btn-pause-restart" class="brass-btn" type="button">Restart Level</button>
+            <button id="btn-pause-settings" class="brass-btn" type="button">Audio &amp; Settings</button>
+            <button id="btn-pause-menu" class="brass-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL_COMPLETE OVERLAY -->
+      <div id="level-complete-screen" class="overlay hidden" role="dialog" aria-label="Level Complete">
+        <div class="modal-panel compact-panel">
+          <span class="easy-badge">CHAMBER RESTORED</span>
+          <h2 id="complete-title">Level 1 Complete!</h2>
+          <p id="complete-message" class="modal-sub">Destructive ripples cancelled cleanly.</p>
+          <div id="complete-stats" class="complete-stats"></div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="brass-btn primary-btn" type="button">Next Level →</button>
+            <button id="btn-replay-level" class="brass-btn" type="button">Replay Level</button>
+            <button id="btn-complete-menu" class="brass-btn small-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME_OVER OVERLAY -->
+      <div id="game-over-screen" class="overlay hidden" role="dialog" aria-label="Game Over">
+        <div class="modal-panel compact-panel danger-panel">
+          <span class="danger-badge">EXPLORER ALERT</span>
+          <h2>CHAMBER UNSTABLE</h2>
+          <p id="gameover-reason" class="modal-sub">Struck by cannon ballast or timer expired.</p>
+          <div class="menu-buttons">
+            <button id="btn-gameover-restart" class="brass-btn primary-btn" type="button">Try Again (R)</button>
+            <button id="btn-gameover-menu" class="brass-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL_VICTORY OVERLAY -->
+      <div id="final-victory-screen" class="overlay hidden" role="dialog" aria-label="Final Victory">
+        <div class="modal-panel compact-panel victory-panel">
+          <span class="easy-badge">★ ALL 5 CHAMBERS RESTORED ★</span>
+          <h2 class="victory-headline">THE GALLEON HAS BEEN RESTORED!</h2>
+          <p class="victory-subline">THE DESTRUCTIVE RIPPLES ARE GONE!</p>
+          <p class="victory-subline">THE SUNKEN QUEST IS COMPLETE!</p>
+          <div id="final-stats" class="complete-stats"></div>
+          <div class="menu-buttons">
+            <button id="btn-final-levels" class="brass-btn primary-btn" type="button">Level Selection</button>
+            <button id="btn-final-menu" class="brass-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/waves.js"></script>
+  <script defer src="js/mirrors.js"></script>
+  <script defer src="js/mechanics.js"></script>
+  <script defer src="js/obstacles.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
