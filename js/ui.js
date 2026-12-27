@@ -13,6 +13,7 @@
     LEVEL_SELECTION: 'level-select-screen',
     CONTROLS: 'controls-screen',
     SETTINGS: 'settings-screen',
+    CREDITS: 'credits-screen',
     PLAYING: 'gameplay-hud',
     PAUSED: 'pause-screen',
     LEVEL_COMPLETE: 'level-complete-screen',
@@ -61,6 +62,8 @@
         this.syncSettings();
         this.showState('SETTINGS');
       });
+      this._onClick('btn-credits-menu', () => this.showState('CREDITS'));
+      this._onClick('btn-credits-back', () => this.showState('MAIN_MENU'));
       this._onClick('btn-replay-intro', () => this.cb.onReplayIntro && this.cb.onReplayIntro());
       this._onClick('btn-level-back', () => this.showState('MAIN_MENU'));
       this._onClick('btn-controls-back', () => this.showState(this.returnScreen));
@@ -102,8 +105,18 @@
         vol.addEventListener('input', (e) => {
           const val = Number(e.target.value) / 100;
           if (this.audio) this.audio.setVolume(val);
-          this.storage.updateSettings({ volume: val });
+          this.storage.updateSettings({ sfxVolume: val, volume: val });
           if (volLbl) volLbl.textContent = `${e.target.value}%`;
+        });
+      }
+      const mVol = document.getElementById('setting-music-volume');
+      const mVolLbl = document.getElementById('setting-music-volume-label');
+      if (mVol) {
+        mVol.addEventListener('input', (e) => {
+          const val = Number(e.target.value) / 100;
+          if (this.audio) this.audio.setMusicVolume(val);
+          this.storage.updateSettings({ musicVolume: val });
+          if (mVolLbl) mVolLbl.textContent = `${e.target.value}%`;
         });
       }
       const mute = document.getElementById('setting-mute');
@@ -140,16 +153,19 @@
 
     syncSettings() {
       const s = this.storage.data.settings;
-      const pct = Math.round((s.volume ?? 0.7) * 100);
+      const pct = Math.round((s.sfxVolume ?? s.volume ?? 0.7) * 100);
+      const mpct = Math.round((s.musicVolume ?? 0.5) * 100);
       const vol = document.getElementById('setting-volume');
       const volLbl = document.getElementById('setting-volume-label');
+      const mVol = document.getElementById('setting-music-volume');
+      const mVolLbl = document.getElementById('setting-music-volume-label');
       const mute = document.getElementById('setting-mute');
-      const amb = document.getElementById('setting-music');
       const hints = document.getElementById('setting-hints');
       if (vol) vol.value = String(pct);
       if (volLbl) volLbl.textContent = `${pct}%`;
+      if (mVol) mVol.value = String(mpct);
+      if (mVolLbl) mVolLbl.textContent = `${mpct}%`;
       if (mute) mute.checked = Boolean(s.muted);
-      if (amb) amb.checked = s.ambience !== false;
       if (hints) hints.checked = s.hints !== false;
     }
 
@@ -175,11 +191,19 @@
         card.type = 'button';
         card.className = `level-card level-card-${meta.id} ${unlocked ? 'unlocked' : 'locked'}`;
         card.disabled = !unlocked;
+        const previews = {
+          1: '━━ S1 ━━ M1 ━━ CH1',
+          2: '━━ S1 ━━ S2 ━━ CH1 & CH2',
+          3: '━━ S1 ↗ M1 ↘ M2 ━━ CH1',
+          4: '━━ S1 ↘ S2 ━━ S3 ━━ CH1 & CH2',
+          5: '━━ S1 ↘ S2 ↘ S3 ━━ CH1–CH3',
+        };
         card.innerHTML = `
           <div class="level-card-top">
             <span class="level-num">LEVEL ${meta.id}</span>
             <span class="easy-badge">EASY</span>
           </div>
+          <div class="level-preview-bar">${previews[meta.id] || ''}</div>
           <h4>${meta.name.toUpperCase()}</h4>
           <p>${meta.subtitle}</p>
           <div class="level-card-foot">

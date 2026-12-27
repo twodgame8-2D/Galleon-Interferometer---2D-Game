@@ -43,12 +43,14 @@
           <p class="menu-tagline">All 5 Chambers · Easy Explorer Edition</p>
 
           <div class="menu-buttons">
-            <button id="btn-play-game" class="brass-btn primary-btn" type="button">Start Adventure</button>
+            <button id="btn-play-game" class="brass-btn primary-btn" type="button">PLAY</button>
             <button id="btn-continue-game" class="brass-btn" type="button">Continue</button>
             <button id="btn-level-select" class="brass-btn" type="button">Level Selection</button>
-            <button id="btn-controls-menu" class="brass-btn" type="button">Controls &amp; Guide</button>
-            <button id="btn-settings-menu" class="brass-btn" type="button">Audio &amp; Settings</button>
-            <button id="btn-replay-intro" class="brass-btn small-btn" type="button">Replay Story Intro</button>
+            <button id="btn-settings-menu" class="brass-btn" type="button">Settings</button>
+            <div class="menu-subrow">
+              <button id="btn-credits-menu" class="brass-btn small-btn" type="button">Credits</button>
+              <button id="btn-replay-intro" class="brass-btn small-btn" type="button">Replay Intro</button>
+            </div>
           </div>
           <p id="menu-save-summary" class="menu-save-summary">Progress: 0 / 5 Chambers Restored</p>
         </div>
@@ -95,12 +97,19 @@
       <div id="settings-screen" class="overlay hidden" role="dialog" aria-label="Audio and Settings">
         <div class="modal-panel">
           <div class="modal-header">
-            <h2>AUDIO &amp; SETTINGS</h2>
-            <p class="modal-sub">Adjust underwater ambience, SFX, and explorer hints</p>
+            <h2>SETTINGS &amp; CONTROLS</h2>
+            <p class="modal-sub">Adjust music, sound effects, mute, and review explorer controls</p>
           </div>
           <div class="settings-list">
+            <label class="setting-row" for="setting-music-volume">
+              <span>Music / Ambience Volume</span>
+              <div class="setting-control">
+                <input id="setting-music-volume" type="range" min="0" max="100" value="50" />
+                <span id="setting-music-volume-label" class="value-pill">50%</span>
+              </div>
+            </label>
             <label class="setting-row" for="setting-volume">
-              <span>Master Volume</span>
+              <span>Sound Effects Volume</span>
               <div class="setting-control">
                 <input id="setting-volume" type="range" min="0" max="100" value="70" />
                 <span id="setting-volume-label" class="value-pill">70%</span>
@@ -110,18 +119,41 @@
               <span>Mute All Audio</span>
               <input id="setting-mute" type="checkbox" />
             </label>
-            <label class="setting-row" for="setting-music">
-              <span>Background Underwater Ambience</span>
-              <input id="setting-music" type="checkbox" checked />
-            </label>
             <label class="setting-row" for="setting-hints">
               <span>Show Helpful Puzzle Hints</span>
               <input id="setting-hints" type="checkbox" checked />
             </label>
           </div>
+          <div class="settings-controls-box">
+            <h3>Explorer Controls</h3>
+            <ul class="controls-list">
+              <li><kbd>WASD</kbd> / <kbd>Arrow Keys</kbd> — Move explorer</li>
+              <li><kbd>E</kbd> — Interact with machinery &amp; exit hatch</li>
+              <li><kbd>Space</kbd> — Toggle nearby switch (+45° mirror)</li>
+              <li><kbd>Mouse Drag</kbd> — Move wave-splitters along tracks</li>
+              <li><kbd>R</kbd> / <kbd>Esc</kbd> — Restart / Pause</li>
+            </ul>
+          </div>
           <div class="modal-footer space-between">
             <button id="btn-reset-save" class="brass-btn danger-btn small-btn" type="button">Reset Progress</button>
             <button id="btn-settings-back" class="brass-btn" type="button">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CREDITS OVERLAY -->
+      <div id="credits-screen" class="overlay hidden" role="dialog" aria-label="Credits">
+        <div class="modal-panel compact-panel">
+          <span class="easy-badge">THE SUNKEN QUEST</span>
+          <h2>CREDITS</h2>
+          <p class="modal-sub">Galleon Interferometer – Underwater Steampunk Puzzle Adventure</p>
+          <div class="credits-box">
+            <p><strong>Engine &amp; Physics:</strong> HTML5 Canvas 2D &amp; Vanilla JavaScript</p>
+            <p><strong>Audio Synthesis:</strong> Procedural Web Audio API</p>
+            <p><strong>Art Direction:</strong> Sunken Pirate Galleon &amp; Brass Interferometer</p>
+          </div>
+          <div class="modal-footer">
+            <button id="btn-credits-back" class="brass-btn" type="button">Back to Menu</button>
           </div>
         </div>
       </div>

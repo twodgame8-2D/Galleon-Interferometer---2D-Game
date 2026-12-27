@@ -21,6 +21,8 @@
         bestTimes: {},
         settings: {
           volume: 0.7,
+          sfxVolume: 0.7,
+          musicVolume: 0.5,
           muted: false,
           ambience: true,
           hints: true,

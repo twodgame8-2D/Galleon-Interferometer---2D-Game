@@ -14,13 +14,15 @@
       this.ambienceOsc = null;
       this.ambienceGain = null;
       this.volume = 0.7;
+      this.musicVolume = 0.5;
       this.muted = false;
       this.ambienceEnabled = true;
       this.lastStepAt = 0;
 
       if (storage && storage.data && storage.data.settings) {
         const s = storage.data.settings;
-        this.volume = typeof s.volume === 'number' ? s.volume : 0.7;
+        this.volume = typeof s.sfxVolume === 'number' ? s.sfxVolume : (typeof s.volume === 'number' ? s.volume : 0.7);
+        this.musicVolume = typeof s.musicVolume === 'number' ? s.musicVolume : 0.5;
         this.muted = Boolean(s.muted);
         this.ambienceEnabled = s.ambience !== false;
       }
@@ -47,7 +49,7 @@
       this.ambienceGain = this.ctx.createGain();
       this.ambienceOsc.type = 'sine';
       this.ambienceOsc.frequency.value = 62;
-      this.ambienceGain.gain.value = 0.025;
+      this.ambienceGain.gain.value = 0.04 * this.musicVolume;
       this.ambienceOsc.connect(this.ambienceGain);
       this.ambienceGain.connect(this.masterGain);
       this.ambienceOsc.start();
@@ -69,6 +71,13 @@
       this.volume = Math.max(0, Math.min(1, Number(v) || 0));
       if (this.masterGain && this.ctx) {
         this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.02);
+      }
+    }
+
+    setMusicVolume(v) {
+      this.musicVolume = Math.max(0, Math.min(1, Number(v) || 0));
+      if (this.ambienceGain && this.ctx) {
+        this.ambienceGain.gain.setTargetAtTime(0.04 * this.musicVolume, this.ctx.currentTime, 0.02);
       }
     }
 
