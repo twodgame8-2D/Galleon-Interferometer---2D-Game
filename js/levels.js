@@ -1,6 +1,6 @@
 /**
  * levels.js
- * Five distinct, Easy-difficulty chambers for Galleon Interferometer – The Sunken Quest.
+ * Five distinct, Easy-difficulty connected path layouts for Galleon Interferometer – The Sunken Quest.
  */
 (function (global) {
   'use strict';
@@ -12,7 +12,7 @@
       id: 1,
       name: 'The Forgotten Deck',
       difficulty: 'Easy',
-      subtitle: 'An abandoned wooden deck. Align the wave-splitter and mirror to cancel the ripple.',
+      subtitle: 'One straight horizontal wave channel with one splitter, mirror, and switch.',
       objective: 'Move S1 to the glowing target, rotate M1 to 135°, and enter the Exit Hatch.',
       timeLimit: 180,
     },
@@ -20,7 +20,7 @@
       id: 2,
       name: 'The Split Current',
       difficulty: 'Easy',
-      subtitle: 'An underwater chamber with two glowing wave channels and 45° mirror switches.',
+      subtitle: 'Two horizontal wave channels with a branching connection, two splitters, and two targets.',
       objective: 'Align S1 & S2 and rotate M1 & M2 to 135° to balance both channels.',
       timeLimit: 180,
     },
@@ -28,23 +28,23 @@
       id: 3,
       name: 'The Cannon Corridor',
       difficulty: 'Easy',
-      subtitle: 'A galleon corridor with a slow-moving cannon ballast and marked safe zones.',
-      objective: 'Use Safe Zones to avoid Ballast B1, align S1 & M1/M2, and exit.',
+      subtitle: 'A zigzag wave path with connected channel sections and a slow-moving cannon ballast.',
+      objective: 'Use the Safe Zone to avoid Ballast B1, align S1 & M1/M2, and exit.',
       timeLimit: 180,
     },
     {
       id: 4,
       name: 'The Broken Rigging',
       difficulty: 'Easy',
-      subtitle: 'A brass gear room with broken rigging, guided mirrors, and two connected channels.',
-      objective: 'Repair S1 & S2, align M1–M3, and cancel both destructive ripples.',
+      subtitle: 'Two interconnected branching wave paths with multiple turns and three splitters.',
+      objective: 'Align S1–S3 and rotate M1–M3 to 135° to cancel both destructive ripples.',
       timeLimit: 180,
     },
     {
       id: 5,
       name: 'The Abyssal Interferometer',
       difficulty: 'Easy',
-      subtitle: 'The deepest treasure chamber. Synchronize all three wave channels to restore the galleon.',
+      subtitle: 'Three connected wave channels with branching routes in the deepest treasure chamber.',
       objective: 'Align S1–S3 and M1–M3 to balance Channels 1–3 and restore the Galleon.',
       timeLimit: 200,
     },
@@ -68,6 +68,7 @@
     };
   }
 
+  // LEVEL 1: Straight horizontal channel + 1 mirror bounce to CH1
   function buildLevel1() {
     return {
       id: 1,
@@ -88,41 +89,20 @@
           440,
           [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
           [
-            { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
+            { dirDeg: -20.85, ampScale: 0.707, phaseOffset: 0 },
             { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
           ]
         ),
       ],
-      mirrors: [makeMirror('M1', 440, 200, 90, 135)],
+      mirrors: [makeMirror('M1', 860, 360, 90, 135)],
       switches: [{ id: 'SW1', x: 520, y: 490, targetMirrorId: 'M1', toggleCount: 0 }],
-      channels: [{ id: 'CH1', x: 960, y: 200, label: 'Channel 1' }],
-      // Direct upper arm goes M1(440,200)->CH1(960,200); lower arm goes S1(440,360)->M2? No, in L1 we keep 1 mirror by routing lower arm via M1?
-      // Wait: if S1 splits (-90° up to M1, and 0° right), to reach CH1(960,200) with 1 mirror we can place CH1 at (960, 360) and M1 at (440, 200)->reflects down?
-      // Even simpler: E1(220,360) -> S1(440,360) splits: 0° right -> CH1(960,360), and -90° up -> M1(440,200) [135° reflects -90°? Wait: normal at 135° is (-sin135, cos135)=(-0.707,-0.707). Incoming (0,-1): dot=0.707, rx=0-2*0.707*(-0.707)=+1 (right!).]
-      // Wait: if M1 reflects right to (960,200), CH1 at (960,360) wouldn't catch it!
-      // Solution for 1 mirror: S1 at (440,360) splits 0° right -> M1(860,360) [135° reflects right(1,0) -> up(0,-1) to CH1(860,200)], AND -90° up? No, if E1 is at (220,200) and CH1 is at (860,200), then straight 0° hits CH1(860,200), and down 90° hits M1?
-      // Let's use: S1(440,360) splits: 0° right -> M1(860,360) [135° reflects right->up to CH1(860,200)], and -90° up -> ... wait: if S1 is at (440,200), E1 at (220,200):
-      // S1(440,200) splits: 0° right -> CH1(860,200) directly! And 90° down -> M1(440,380) -> reflects? No, M1 at (440,380) can't reach (860,200) in 1 bounce.
-      // With 1 mirror M1, any 2 paths from S1(440,360) to CH1(860,200): Path A = diagonal 45°? No, Path A = 0° right to M1(860,360) -> up to CH1(860,200). Path B = -21°? Yes! -21.8° goes straight from S1(440,360) to CH1(860,200)!
-      // Let's check: dx = 860-440 = 420, dy = 200-360 = -160. atan2(-160, 420) = -20.85 deg!
-      // That's 100% deterministic, 1 splitter + 1 mirror + 1 switch + 1 channel!
+      channels: [{ id: 'CH1', x: 860, y: 200, label: 'Channel 1' }],
       ballasts: [],
       exit: { x: 1140, y: 510 },
     };
   }
 
-  // Patch Level 1 alignedOutputs angle so both arms hit CH1(860,200)
-  function buildLevel1Fixed() {
-    const lv = buildLevel1();
-    lv.mirrors = [makeMirror('M1', 860, 360, 90, 135)];
-    lv.channels = [{ id: 'CH1', x: 860, y: 200, label: 'Channel 1' }];
-    lv.splitters[0].alignedOutputs = [
-      { dirDeg: -20.85, ampScale: 0.707, phaseOffset: 0 },
-      { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
-    ];
-    return lv;
-  }
-
+  // LEVEL 2: Two horizontal channels with a branching connection from S1 -> S2
   function buildLevel2() {
     return {
       id: 2,
@@ -133,53 +113,52 @@
       hint: 'Align S1 & S2 to their glowing targets, then toggle SW1 & SW2 once each so M1 & M2 reach 135°.',
       obstacles: [{ x: 600, y: 520, w: 42, h: 42, label: 'Brass Valve' }],
       safeZones: [],
-      emitters: [
-        { id: 'E1', x: 180, y: 260, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
-        { id: 'E2', x: 180, y: 450, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
-      ],
+      emitters: [{ id: 'E1', x: 180, y: 250, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       splitters: [
         makeSplitter(
           'S1',
-          300,
-          260,
-          { axis: 'x', min: 280, max: 400 },
-          380,
+          280,
+          250,
+          { axis: 'x', min: 260, max: 390 },
+          360,
           [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
           [
-            { dirDeg: -16.7, ampScale: 0.707, phaseOffset: 0 },
+            { dirDeg: -14.04, ampScale: 0.707, phaseOffset: 0 },
             { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            { dirDeg: 90, ampScale: 1.0, phaseOffset: 0 }, // Branch down to S2!
           ]
         ),
         makeSplitter(
           'S2',
-          300,
-          450,
-          { axis: 'x', min: 280, max: 400 },
+          360,
           380,
+          { axis: 'y', min: 360, max: 460 },
+          440,
           [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
           [
-            { dirDeg: -16.7, ampScale: 0.707, phaseOffset: 0 },
+            { dirDeg: -14.04, ampScale: 0.707, phaseOffset: 0 },
             { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
           ]
         ),
       ],
       mirrors: [
-        makeMirror('M1', 880, 260, 90, 135),
-        makeMirror('M2', 880, 450, 90, 135),
+        makeMirror('M1', 880, 250, 90, 135),
+        makeMirror('M2', 880, 440, 90, 135),
       ],
       switches: [
-        { id: 'SW1', x: 460, y: 310, targetMirrorId: 'M1', toggleCount: 0 },
+        { id: 'SW1', x: 460, y: 300, targetMirrorId: 'M1', toggleCount: 0 },
         { id: 'SW2', x: 460, y: 500, targetMirrorId: 'M2', toggleCount: 0 },
       ],
       channels: [
-        { id: 'CH1', x: 880, y: 110, label: 'Channel 1' },
-        { id: 'CH2', x: 880, y: 300, label: 'Channel 2' },
+        { id: 'CH1', x: 880, y: 120, label: 'Channel 1' },
+        { id: 'CH2', x: 880, y: 310, label: 'Channel 2' },
       ],
       ballasts: [],
       exit: { x: 1140, y: 510 },
     };
   }
 
+  // LEVEL 3: Zigzag wave path with connected sections + 1 slow-moving Cannon Ballast
   function buildLevel3() {
     return {
       id: 3,
@@ -187,11 +166,9 @@
       theme: 'corridor',
       spawn: { x: 120, y: 560 },
       timeLimit: 180,
-      hint: 'Wait in the glowing green SAFE ZONE when Ballast B1 flashes amber, then align S1 and rotate M1 & M2 to 135°.',
+      hint: 'Wait in the green SAFE ZONE when Ballast B1 warns, align S1 to target, and rotate M1 & M2 to 135°.',
       obstacles: [],
-      safeZones: [
-        { x: 480, y: 450, w: 110, h: 115, label: 'SAFE ZONE' },
-      ],
+      safeZones: [{ x: 480, y: 450, w: 110, h: 115, label: 'SAFE ZONE' }],
       emitters: [{ id: 'E1', x: 180, y: 360, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       splitters: [
         makeSplitter(
@@ -235,6 +212,7 @@
     };
   }
 
+  // LEVEL 4: Two interconnected branching paths with 3 splitters, 3 mirrors, 3 switches
   function buildLevel4() {
     return {
       id: 4,
@@ -242,13 +220,10 @@
       theme: 'rigging',
       spawn: { x: 110, y: 560 },
       timeLimit: 180,
-      hint: 'Align S1 & S2 to their targets, toggle SW1–SW3 once each, and use the Safe Zone when Ballast B1 warns.',
+      hint: 'Align S1–S3 to their targets, toggle SW1–SW3 once each (135°), and use the Safe Zone during Ballast warnings.',
       obstacles: [{ x: 240, y: 520, w: 38, h: 42, label: 'Gear Housing' }],
       safeZones: [{ x: 520, y: 450, w: 110, h: 115, label: 'SAFE ZONE' }],
-      emitters: [
-        { id: 'E1', x: 160, y: 260, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
-        { id: 'E2', x: 160, y: 440, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
-      ],
+      emitters: [{ id: 'E1', x: 160, y: 260, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       splitters: [
         makeSplitter(
           'S1',
@@ -260,17 +235,27 @@
           [
             { dirDeg: -90, ampScale: 0.707, phaseOffset: 0 },
             { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            { dirDeg: 90, ampScale: 1.0, phaseOffset: 0 }, // Branch down to S2
           ]
         ),
         makeSplitter(
           'S2',
-          260,
-          440,
-          { axis: 'x', min: 240, max: 380 },
           360,
+          380,
+          { axis: 'y', min: 360, max: 460 },
+          440,
+          [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
+          [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }]
+        ),
+        makeSplitter(
+          'S3',
+          490,
+          440,
+          { axis: 'x', min: 470, max: 600 },
+          580,
           [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
           [
-            { dirDeg: -16.7, ampScale: 0.707, phaseOffset: 0 },
+            { dirDeg: -28.3, ampScale: 0.707, phaseOffset: 0 },
             { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
           ]
         ),
@@ -308,6 +293,7 @@
     };
   }
 
+  // LEVEL 5: Three connected wave channels with branching routes
   function buildLevel5() {
     return {
       id: 5,
@@ -318,11 +304,7 @@
       hint: 'Align S1–S3 to their targets and toggle SW1–SW3 once each (135°) to restore the Abyssal Interferometer!',
       obstacles: [],
       safeZones: [{ x: 480, y: 455, w: 115, h: 110, label: 'SAFE ZONE' }],
-      emitters: [
-        { id: 'E1', x: 150, y: 220, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
-        { id: 'E2', x: 150, y: 370, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
-        { id: 'E3', x: 150, y: 520, dirDeg: 0, amp: 1.0, phaseDeg: 0 },
-      ],
+      emitters: [{ id: 'E1', x: 150, y: 220, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       splitters: [
         makeSplitter(
           'S1',
@@ -334,26 +316,28 @@
           [
             { dirDeg: -12.1, ampScale: 0.707, phaseOffset: 0 },
             { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            { dirDeg: 90, ampScale: 1.0, phaseOffset: 0 }, // Branch down to S2
           ]
         ),
         makeSplitter(
           'S2',
-          240,
-          370,
-          { axis: 'x', min: 220, max: 350 },
           330,
+          310,
+          { axis: 'y', min: 290, max: 390 },
+          370,
           [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
           [
             { dirDeg: -12.1, ampScale: 0.707, phaseOffset: 0 },
             { dirDeg: 0, ampScale: 0.707, phaseOffset: 180 },
+            { dirDeg: 90, ampScale: 1.0, phaseOffset: 0 }, // Branch down to S3
           ]
         ),
         makeSplitter(
           'S3',
-          240,
-          520,
-          { axis: 'x', min: 220, max: 350 },
           330,
+          460,
+          { axis: 'y', min: 440, max: 540 },
+          520,
           [{ dirDeg: 0, ampScale: 1.0, phaseOffset: 0 }],
           [
             { dirDeg: -12.1, ampScale: 0.707, phaseOffset: 0 },
@@ -407,7 +391,7 @@
         case 3: return buildLevel3();
         case 2: return buildLevel2();
         case 1:
-        default: return buildLevel1Fixed();
+        default: return buildLevel1();
       }
     }
   }

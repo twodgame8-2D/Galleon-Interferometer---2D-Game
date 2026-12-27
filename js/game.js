@@ -120,11 +120,11 @@
         ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
       });
 
-      // Wave Beams
+      // Wave Beams with directional arrows & travelling wave pulses
       waveSol.segments.forEach((seg) => {
         ctx.save();
-        ctx.strokeStyle = 'rgba(104, 228, 224, 0.25)';
-        ctx.lineWidth = 10 * seg.amp;
+        ctx.strokeStyle = waveSol.allBalanced ? 'rgba(104, 228, 224, 0.42)' : 'rgba(104, 228, 224, 0.25)';
+        ctx.lineWidth = (waveSol.allBalanced ? 12 : 10) * seg.amp;
         ctx.beginPath();
         ctx.moveTo(seg.x1, seg.y1);
         ctx.lineTo(seg.x2, seg.y2);
@@ -136,6 +136,34 @@
         ctx.moveTo(seg.x1, seg.y1);
         ctx.lineTo(seg.x2, seg.y2);
         ctx.stroke();
+
+        const dx = seg.x2 - seg.x1;
+        const dy = seg.y2 - seg.y1;
+        const len = Math.hypot(dx, dy);
+        if (len > 30) {
+          const angle = Math.atan2(dy, dx);
+          // Travelling pulse
+          const frac = ((time * 1.2) % 1 + 1) % 1;
+          const px = seg.x1 + dx * frac;
+          const py = seg.y1 + dy * frac;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Directional arrow at midpoint
+          const mx = seg.x1 + dx * 0.5;
+          const my = seg.y1 + dy * 0.5;
+          ctx.translate(mx, my);
+          ctx.rotate(angle);
+          ctx.fillStyle = '#E2B870';
+          ctx.beginPath();
+          ctx.moveTo(7, 0);
+          ctx.lineTo(-5, -5);
+          ctx.lineTo(-5, 5);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.restore();
       });
 
