@@ -162,8 +162,14 @@
       <div id="gameplay-hud" class="hud-overlay hidden" aria-label="Gameplay HUD">
         <div class="hud-topbar">
           <div class="hud-box">
-            <div id="hud-level-title" class="hud-level-title">LEVEL 1 · THE FORGOTTEN DECK</div>
+            <div class="hud-title-row">
+              <div id="hud-level-title" class="hud-level-title">LEVEL 1 · THE FORGOTTEN DECK</div>
+              <button id="btn-hud-hint" class="brass-btn small-btn" type="button" title="Toggle Hint">HINT</button>
+            </div>
             <div id="hud-objective" class="hud-objective">Align the wave-splitter and cancel the ripple.</div>
+            <div id="hud-hint-panel" class="hud-hint-panel hidden">
+              <span id="hud-hint-text"></span>
+            </div>
           </div>
 
           <div class="hud-box hud-center-box">
@@ -188,11 +194,6 @@
               <button id="btn-hud-pause" class="brass-btn small-btn" type="button" title="Pause (Esc)">⏸</button>
             </div>
           </div>
-        </div>
-
-        <div id="hud-hint-banner" class="hud-hint-banner hidden">
-          <span class="hint-tag">HINT</span>
-          <span id="hud-hint-text"></span>
         </div>
 
         <div class="hud-bottom">

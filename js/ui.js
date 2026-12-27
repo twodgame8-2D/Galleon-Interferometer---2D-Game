@@ -71,6 +71,11 @@
 
       this._onClick('btn-hud-restart', () => this.cb.onRestart && this.cb.onRestart());
       this._onClick('btn-hud-pause', () => this.cb.onPause && this.cb.onPause());
+      this._onClick('btn-hud-hint', () => {
+        const next = this.storage.data.settings.hints === false;
+        this.storage.updateSettings({ hints: next });
+        this.syncSettings();
+      });
       this._onClick('btn-pause-resume', () => this.cb.onResume && this.cb.onResume());
       this._onClick('btn-pause-restart', () => this.cb.onRestart && this.cb.onRestart());
       this._onClick('btn-pause-settings', () => {
@@ -244,7 +249,7 @@
       const elMir = document.getElementById('hud-mirror-info');
       const elTimer = document.getElementById('hud-timer');
       const elBal = document.getElementById('hud-ballast-warning');
-      const elHint = document.getElementById('hud-hint-banner');
+      const elHint = document.getElementById('hud-hint-panel');
       const elHintText = document.getElementById('hud-hint-text');
       const elPrompt = document.getElementById('hud-interact-prompt');
 
