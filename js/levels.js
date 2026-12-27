@@ -152,7 +152,7 @@
         { kind: 'lantern', x: 400, y: 130 },
         { kind: 'lantern', x: 800, y: 130 },
       ],
-      obstacles: [{ x: 600, y: 540, w: 40, h: 40, label: 'Brass Valve' }],
+      obstacles: [{ x: 70, y: 540, w: 36, h: 40, label: 'Brass Valve' }],
       safeZones: [],
       emitters: [{ id: 'E1', x: 180, y: 210, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       channelPaths: [

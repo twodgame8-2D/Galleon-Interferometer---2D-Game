@@ -248,6 +248,14 @@
       }
 
       this.waveSol = this.waves.solve(this.currentLevel);
+      if (this.currentLevel.exit) {
+        const ex = this.currentLevel.exit;
+        const atExit = Math.abs(this.player.x - ex.x) <= 30 && Math.abs((this.player.y - 28) - ex.y) <= 46;
+        if (atExit && this.waveSol.allBalanced) {
+          this._completeLevel();
+          return;
+        }
+      }
       const near = this.mechanics.findNearestInteractable(
         this.currentLevel,
         this.player,
