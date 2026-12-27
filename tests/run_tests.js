@@ -99,20 +99,27 @@ test('StorageManager persists unlocks and completed levels', () => {
   assert.strictEqual(s.isLevelUnlocked(2), true);
 });
 
-test('All 5 levels have valid walkableAreas covering spawn, stations, and exit', () => {
+test('All 5 levels have side-view decks, staircases, and reachable stations', () => {
   const reg = new GG.LevelRegistry();
   for (const id of [1, 2, 3, 4, 5]) {
     const lv = reg.createLevel(id);
-    assert(lv.walkableAreas && lv.walkableAreas.length > 0, `L${id} missing walkableAreas`);
-    assert(GG.Collision.pointInWalkable(lv.spawn.x, lv.spawn.y, lv.walkableAreas), `L${id} spawn not walkable`);
-    assert(GG.Collision.pointInWalkable(lv.exit.x, lv.exit.y, lv.walkableAreas), `L${id} exit not walkable`);
-    lv.splitters.forEach((sp) => {
-      assert(GG.Collision.pointInWalkable(sp.x, sp.y, lv.walkableAreas), `L${id} ${sp.id} not walkable`);
-    });
-    lv.switches.forEach((sw) => {
-      assert(GG.Collision.pointInWalkable(sw.x, sw.y, lv.walkableAreas), `L${id} ${sw.id} not walkable`);
-    });
+    assert(lv.decks && lv.decks.length >= 2, `L${id} needs >= 2 decks`);
+    assert(lv.stairs && lv.stairs.length >= 1, `L${id} needs >= 1 staircase`);
+    assert(GG.Collision.findDeckAt(lv.spawn.x, lv.spawn.y, lv.decks), `L${id} spawn not on deck`);
+
+    const onAnyDeck = (obj) =>
+      lv.decks.some((d) => obj.x >= d.x1 - 10 && obj.x <= d.x2 + 10 && Math.abs((d.y - 28) - obj.y) <= 95);
+    lv.splitters.forEach((sp) => assert(onAnyDeck(sp), `L${id} ${sp.id} unreachable from decks`));
+    lv.switches.forEach((sw) => assert(onAnyDeck(sw), `L${id} ${sw.id} unreachable from decks`));
+    assert(onAnyDeck(lv.exit), `L${id} exit unreachable from decks`);
   }
+
+  // Test climbing staircase in Level 1 from Lower Deck (570) -> Upper Deck (390)
+  const lv1 = reg.createLevel(1);
+  const p = new GG.ExplorerPlayer(260, 570);
+  const upKeys = new Set(['KeyW']);
+  for (let i = 0; i < 30; i++) p.update(0.05, upKeys, lv1, null);
+  assert.strictEqual(p.y, 390, 'Explorer must reach Upper Deck via staircase');
 });
 
 console.log(`\nALL ${passed} QA TESTS PASSED!`);

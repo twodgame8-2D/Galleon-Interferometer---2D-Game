@@ -1,6 +1,6 @@
 /**
  * collision.js
- * Deterministic 2D AABB overlap, circle proximity, and solid deck obstacle resolution.
+ * Side-view 2D deck, staircase, AABB, and solid-obstacle collision helpers.
  */
 (function (global) {
   'use strict';
@@ -15,6 +15,37 @@
     return Math.hypot(px - cx, py - cy) <= r;
   }
 
+  function findDeckAt(x, y, decks, tolerance = 14) {
+    if (!decks) return null;
+    let best = null;
+    let bestDist = tolerance + 1;
+    for (const d of decks) {
+      if (x >= d.x1 - 8 && x <= d.x2 + 8) {
+        const dist = Math.abs(y - d.y);
+        if (dist <= tolerance && dist < bestDist) {
+          best = d;
+          bestDist = dist;
+        }
+      }
+    }
+    return best;
+  }
+
+  function findStairNear(x, y, stairs) {
+    if (!stairs) return null;
+    for (const s of stairs) {
+      const minY = Math.min(s.y1, s.y2) - 14;
+      const maxY = Math.max(s.y1, s.y2) + 14;
+      if (y < minY || y > maxY) continue;
+      const t = Math.max(0, Math.min(1, (y - s.y1) / (s.y2 - s.y1 || 1)));
+      const expectedX = s.x1 + (s.x2 - s.x1) * t;
+      if (Math.abs(x - expectedX) <= 36) {
+        return s;
+      }
+    }
+    return null;
+  }
+
   function resolvePlayerRect(nextX, nextY, w, h, obstacles, bounds) {
     let x = Math.max(bounds.minX, Math.min(bounds.maxX, nextX));
     let y = Math.max(bounds.minY, Math.min(bounds.maxY, nextY));
@@ -26,40 +57,17 @@
       if (rectsOverlap(pRect, obs)) {
         const pushLeft = obs.x - halfW;
         const pushRight = obs.x + obs.w + halfW;
-        const pushUp = obs.y;
-        const pushDown = obs.y + obs.h + h;
-        const dxL = Math.abs(x - pushLeft);
-        const dxR = Math.abs(pushRight - x);
-        const dyU = Math.abs(y - pushUp);
-        const dyD = Math.abs(pushDown - y);
-        const minD = Math.min(dxL, dxR, dyU, dyD);
-        if (minD === dxL) x = pushLeft;
-        else if (dxR === minD) x = pushRight;
-        else if (dyU === minD) y = pushUp;
-        else y = pushDown;
+        x = Math.abs(x - pushLeft) <= Math.abs(pushRight - x) ? pushLeft : pushRight;
       }
     }
     return { x, y };
   }
 
-  function pointInWalkable(x, y, walkableAreas) {
-    if (!walkableAreas || walkableAreas.length === 0) return true;
-    return walkableAreas.some((a) => x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h);
-  }
-
-  function resolveWalkableMovement(curX, curY, nextX, nextY, walkableAreas) {
-    if (!walkableAreas || walkableAreas.length === 0) return { x: nextX, y: nextY };
-    if (pointInWalkable(nextX, nextY, walkableAreas)) return { x: nextX, y: nextY };
-    if (pointInWalkable(nextX, curY, walkableAreas)) return { x: nextX, y: curY };
-    if (pointInWalkable(curX, nextY, walkableAreas)) return { x: curX, y: nextY };
-    return { x: curX, y: curY };
-  }
-
   GG.Collision = {
     rectsOverlap,
     pointInCircle,
+    findDeckAt,
+    findStairNear,
     resolvePlayerRect,
-    pointInWalkable,
-    resolveWalkableMovement,
   };
 })(window);

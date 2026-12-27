@@ -96,26 +96,97 @@
 
       this._drawBubbles(ctx, time);
 
-      // Walkable Wooden Floors, Walkways & Bridges
-      (level.walkableAreas || []).forEach((wa) => {
-        ctx.save();
-        ctx.fillStyle = wa.kind === 'bridge' ? '#4F3523' : '#3E281A';
-        ctx.fillRect(wa.x, wa.y, wa.w, wa.h);
+      // Vertical ship support pillars
+      (level.pillars || []).forEach((p) => {
+        ctx.fillStyle = '#2A1B12';
+        ctx.fillRect(p.x - 10, p.y1, 20, p.y2 - p.y1);
+        ctx.strokeStyle = '#87583F';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(p.x - 10, p.y1, 20, p.y2 - p.y1);
+      });
 
-        // Wooden plank lines
-        ctx.strokeStyle = 'rgba(24, 14, 8, 0.45)';
+      // Side-view horizontal wooden ship decks & railings
+      (level.decks || []).forEach((d) => {
+        ctx.save();
+        ctx.fillStyle = '#4A2F1E';
+        ctx.fillRect(d.x1, d.y, d.x2 - d.x1, 16);
+        ctx.fillStyle = '#B58A4A';
+        ctx.fillRect(d.x1, d.y, d.x2 - d.x1, 3);
+        ctx.strokeStyle = '#24150D';
         ctx.lineWidth = 1.5;
-        for (let py = wa.y + 18; py < wa.y + wa.h; py += 18) {
+        ctx.strokeRect(d.x1, d.y, d.x2 - d.x1, 16);
+
+        if (d.railing) {
+          ctx.strokeStyle = 'rgba(181, 138, 74, 0.65)';
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(wa.x, py);
-          ctx.lineTo(wa.x + wa.w, py);
+          ctx.moveTo(d.x1 + 6, d.y - 26);
+          ctx.lineTo(d.x2 - 6, d.y - 26);
+          for (let rx = d.x1 + 12; rx < d.x2 - 6; rx += 64) {
+            ctx.moveTo(rx, d.y);
+            ctx.lineTo(rx, d.y - 26);
+          }
           ctx.stroke();
         }
+        ctx.restore();
+      });
 
-        // Brass/copper railing border
+      // Diagonal staircases connecting decks
+      (level.stairs || []).forEach((s) => {
+        ctx.save();
         ctx.strokeStyle = '#B58A4A';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(wa.x, wa.y, wa.w, wa.h);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(s.x1 - 14, s.y1);
+        ctx.lineTo(s.x2 - 14, s.y2);
+        ctx.moveTo(s.x1 + 14, s.y1);
+        ctx.lineTo(s.x2 + 14, s.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#6B4429';
+        ctx.lineWidth = 4;
+        const steps = 8;
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const sx = s.x1 + (s.x2 - s.x1) * t;
+          const sy = s.y1 + (s.y2 - s.y1) * t;
+          ctx.beginPath();
+          ctx.moveTo(sx - 14, sy);
+          ctx.lineTo(sx + 14, sy);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // Ship decorations: barrels, crates, hanging lanterns
+      (level.decor || []).forEach((dec) => {
+        ctx.save();
+        if (dec.kind === 'barrel') {
+          ctx.fillStyle = '#5E3C24';
+          ctx.beginPath();
+          ctx.ellipse(dec.x, dec.y - 16, 12, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#B58A4A';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (dec.kind === 'crate') {
+          ctx.fillStyle = '#4A2F1E';
+          ctx.fillRect(dec.x - 14, dec.y - 28, 28, 28);
+          ctx.strokeStyle = '#B58A4A';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(dec.x - 14, dec.y - 28, 28, 28);
+        } else if (dec.kind === 'lantern') {
+          ctx.strokeStyle = '#87583F';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(dec.x, 0);
+          ctx.lineTo(dec.x, dec.y);
+          ctx.stroke();
+          ctx.fillStyle = '#E7A33B';
+          ctx.beginPath();
+          ctx.arc(dec.x, dec.y + 6, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       });
 

@@ -1,7 +1,7 @@
 /**
  * player.js
- * Underwater Explorer controller with smooth WASD/Arrow movement and 6 animation states:
- * idle, walk, interact, solve, startled, victory.
+ * Side-view Underwater Explorer controller: walks along horizontal ship decks
+ * and climbs diagonal staircases between upper, middle, and lower floors.
  */
 (function (global) {
   'use strict';
@@ -15,7 +15,9 @@
       this.width = 32;
       this.height = 56;
       this.speed = 260;
+      this.climbSpeed = 210;
       this.facing = 1;
+      this.onStair = null;
       this.animState = 'idle';
       this.actionTimer = 0;
       this.outcome = null;
@@ -61,37 +63,60 @@
       if (keysDown.has('KeyW') || keysDown.has('ArrowUp')) my -= 1;
       if (keysDown.has('KeyS') || keysDown.has('ArrowDown')) my += 1;
 
-      if (mx !== 0 && my !== 0) {
-        const inv = 1 / Math.SQRT2;
-        mx *= inv;
-        my *= inv;
+      const stair = this.onStair || GG.Collision.findStairNear(this.x, this.y, level.stairs);
+      const canEnterStair =
+        stair &&
+        my !== 0 &&
+        !((my < 0 && Math.abs(this.y - Math.min(stair.y1, stair.y2)) <= 2) ||
+          (my > 0 && Math.abs(this.y - Math.max(stair.y1, stair.y2)) <= 2));
+
+      if ((this.onStair || canEnterStair) && my !== 0) {
+        this.onStair = stair;
+        const topY = Math.min(stair.y1, stair.y2);
+        const botY = Math.max(stair.y1, stair.y2);
+        this.y = Math.max(topY, Math.min(botY, this.y + my * this.climbSpeed * dt));
+        const t = (this.y - stair.y1) / (stair.y2 - stair.y1 || 1);
+        this.x = stair.x1 + (stair.x2 - stair.x1) * t;
+
+        if (Math.abs(this.y - topY) <= 2 && my < 0) {
+          this.y = topY;
+          this.onStair = null;
+        } else if (Math.abs(this.y - botY) <= 2 && my > 0) {
+          this.y = botY;
+          this.onStair = null;
+        }
+      } else if (this.onStair && mx !== 0) {
+        const deck = GG.Collision.findDeckAt(this.x, this.y, level.decks, 24);
+        if (deck) {
+          this.y = deck.y;
+          this.onStair = null;
+        }
       }
 
-      const nextX = this.x + mx * this.speed * dt;
-      const nextY = this.y + my * this.speed * dt;
-      const walked = GG.Collision.resolveWalkableMovement(
-        this.x,
-        this.y,
-        nextX,
-        nextY,
-        level.walkableAreas
-      );
-      const resolved = GG.Collision.resolvePlayerRect(
-        walked.x,
-        walked.y,
-        this.width,
-        this.height,
-        level.obstacles,
-        { minX: 48, maxX: 1232, minY: 130, maxY: 665 }
-      );
-      this.x = resolved.x;
-      this.y = resolved.y;
+      if (!this.onStair) {
+        const deck = GG.Collision.findDeckAt(this.x, this.y, level.decks, 16);
+        let nextX = this.x + mx * this.speed * dt;
+        if (deck) {
+          nextX = Math.max(deck.x1 + 16, Math.min(deck.x2 - 16, nextX));
+          this.y = deck.y;
+        }
+        const resolved = GG.Collision.resolvePlayerRect(
+          nextX,
+          this.y,
+          this.width,
+          this.height,
+          level.obstacles,
+          { minX: 48, maxX: 1232, minY: 130, maxY: 665 }
+        );
+        this.x = resolved.x;
+        this.y = resolved.y;
+      }
 
       if (mx !== 0) this.facing = mx > 0 ? 1 : -1;
-      if ((mx !== 0 || my !== 0) && audio) audio.playStep();
+      if ((mx !== 0 || (this.onStair && my !== 0)) && audio) audio.playStep();
 
       if (this.actionTimer <= 0) {
-        this.animState = mx !== 0 || my !== 0 ? 'walk' : 'idle';
+        this.animState = mx !== 0 || (this.onStair && my !== 0) ? 'walk' : 'idle';
       }
     }
   }
