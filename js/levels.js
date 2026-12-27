@@ -78,6 +78,9 @@
       timeLimit: 180,
       hint: 'Drag Splitter S1 right to the glowing target (or press E near it), then press Space at SW1 once to set M1 to 135°.',
       obstacles: [{ x: 40, y: 520, w: 36, h: 40, label: 'Cargo Crate' }],
+      walkableAreas: [
+        { x: 80, y: 340, w: 1120, h: 280, kind: 'deck', label: 'Main Cargo Deck' },
+      ],
       safeZones: [],
       emitters: [{ id: 'E1', x: 220, y: 360, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       channelPaths: [
@@ -117,6 +120,11 @@
       timeLimit: 180,
       hint: 'Align S1 & S2 to their glowing targets, then toggle SW1 & SW2 once each so M1 & M2 reach 135°.',
       obstacles: [{ x: 600, y: 520, w: 42, h: 42, label: 'Brass Valve' }],
+      walkableAreas: [
+        { x: 80, y: 230, w: 480, h: 120, kind: 'walkway', label: 'Upper Current Walkway' },
+        { x: 320, y: 340, w: 200, h: 110, kind: 'bridge', label: 'Central Bridge' },
+        { x: 80, y: 440, w: 1120, h: 160, kind: 'walkway', label: 'Lower Current Walkway' },
+      ],
       safeZones: [],
       emitters: [{ id: 'E1', x: 180, y: 250, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       channelPaths: [
@@ -182,6 +190,9 @@
       timeLimit: 180,
       hint: 'Wait in the green SAFE ZONE when Ballast B1 warns, align S1 to target, and rotate M1 & M2 to 135°.',
       obstacles: [],
+      walkableAreas: [
+        { x: 80, y: 340, w: 1120, h: 270, kind: 'corridor', label: 'Cannon Corridor' },
+      ],
       safeZones: [{ x: 480, y: 450, w: 110, h: 115, label: 'SAFE ZONE' }],
       emitters: [{ id: 'E1', x: 180, y: 360, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       channelPaths: [
@@ -242,6 +253,12 @@
       timeLimit: 180,
       hint: 'Align S1–S3 to their targets, toggle SW1–SW3 once each (135°), and use the Safe Zone during Ballast warnings.',
       obstacles: [{ x: 240, y: 520, w: 38, h: 42, label: 'Gear Housing' }],
+      walkableAreas: [
+        { x: 80, y: 240, w: 400, h: 350, kind: 'deck', label: 'Port Rigging Platform' },
+        { x: 460, y: 270, w: 290, h: 100, kind: 'bridge', label: 'Upper Gear Bridge' },
+        { x: 460, y: 440, w: 200, h: 130, kind: 'bridge', label: 'Lower Rigging Bridge' },
+        { x: 640, y: 420, w: 550, h: 170, kind: 'deck', label: 'Starboard Rigging Deck' },
+      ],
       safeZones: [{ x: 520, y: 450, w: 110, h: 115, label: 'SAFE ZONE' }],
       emitters: [{ id: 'E1', x: 160, y: 260, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       channelPaths: [
@@ -333,6 +350,11 @@
       timeLimit: 200,
       hint: 'Align S1–S3 to their targets and toggle SW1–SW3 once each (135°) to restore the Abyssal Interferometer!',
       obstacles: [],
+      walkableAreas: [
+        { x: 70, y: 200, w: 380, h: 390, kind: 'deck', label: 'West Splitter Deck' },
+        { x: 430, y: 360, w: 210, h: 220, kind: 'bridge', label: 'Sanctum Bridge' },
+        { x: 620, y: 440, w: 570, h: 150, kind: 'deck', label: 'East Treasure Deck' },
+      ],
       safeZones: [{ x: 480, y: 455, w: 115, h: 110, label: 'SAFE ZONE' }],
       emitters: [{ id: 'E1', x: 150, y: 220, dirDeg: 0, amp: 1.0, phaseDeg: 0 }],
       channelPaths: [

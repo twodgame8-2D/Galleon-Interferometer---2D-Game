@@ -69,9 +69,16 @@
 
       const nextX = this.x + mx * this.speed * dt;
       const nextY = this.y + my * this.speed * dt;
-      const resolved = GG.Collision.resolvePlayerRect(
+      const walked = GG.Collision.resolveWalkableMovement(
+        this.x,
+        this.y,
         nextX,
         nextY,
+        level.walkableAreas
+      );
+      const resolved = GG.Collision.resolvePlayerRect(
+        walked.x,
+        walked.y,
         this.width,
         this.height,
         level.obstacles,

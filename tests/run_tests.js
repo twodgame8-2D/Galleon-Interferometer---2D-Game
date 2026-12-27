@@ -99,4 +99,20 @@ test('StorageManager persists unlocks and completed levels', () => {
   assert.strictEqual(s.isLevelUnlocked(2), true);
 });
 
+test('All 5 levels have valid walkableAreas covering spawn, stations, and exit', () => {
+  const reg = new GG.LevelRegistry();
+  for (const id of [1, 2, 3, 4, 5]) {
+    const lv = reg.createLevel(id);
+    assert(lv.walkableAreas && lv.walkableAreas.length > 0, `L${id} missing walkableAreas`);
+    assert(GG.Collision.pointInWalkable(lv.spawn.x, lv.spawn.y, lv.walkableAreas), `L${id} spawn not walkable`);
+    assert(GG.Collision.pointInWalkable(lv.exit.x, lv.exit.y, lv.walkableAreas), `L${id} exit not walkable`);
+    lv.splitters.forEach((sp) => {
+      assert(GG.Collision.pointInWalkable(sp.x, sp.y, lv.walkableAreas), `L${id} ${sp.id} not walkable`);
+    });
+    lv.switches.forEach((sw) => {
+      assert(GG.Collision.pointInWalkable(sw.x, sw.y, lv.walkableAreas), `L${id} ${sw.id} not walkable`);
+    });
+  }
+});
+
 console.log(`\nALL ${passed} QA TESTS PASSED!`);

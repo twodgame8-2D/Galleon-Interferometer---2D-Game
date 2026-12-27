@@ -96,6 +96,29 @@
 
       this._drawBubbles(ctx, time);
 
+      // Walkable Wooden Floors, Walkways & Bridges
+      (level.walkableAreas || []).forEach((wa) => {
+        ctx.save();
+        ctx.fillStyle = wa.kind === 'bridge' ? '#4F3523' : '#3E281A';
+        ctx.fillRect(wa.x, wa.y, wa.w, wa.h);
+
+        // Wooden plank lines
+        ctx.strokeStyle = 'rgba(24, 14, 8, 0.45)';
+        ctx.lineWidth = 1.5;
+        for (let py = wa.y + 18; py < wa.y + wa.h; py += 18) {
+          ctx.beginPath();
+          ctx.moveTo(wa.x, py);
+          ctx.lineTo(wa.x + wa.w, py);
+          ctx.stroke();
+        }
+
+        // Brass/copper railing border
+        ctx.strokeStyle = '#B58A4A';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(wa.x, wa.y, wa.w, wa.h);
+        ctx.restore();
+      });
+
       // Safe Zones
       (level.safeZones || []).forEach((sz) => {
         ctx.save();

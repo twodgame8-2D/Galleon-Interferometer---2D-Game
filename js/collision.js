@@ -42,9 +42,24 @@
     return { x, y };
   }
 
+  function pointInWalkable(x, y, walkableAreas) {
+    if (!walkableAreas || walkableAreas.length === 0) return true;
+    return walkableAreas.some((a) => x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h);
+  }
+
+  function resolveWalkableMovement(curX, curY, nextX, nextY, walkableAreas) {
+    if (!walkableAreas || walkableAreas.length === 0) return { x: nextX, y: nextY };
+    if (pointInWalkable(nextX, nextY, walkableAreas)) return { x: nextX, y: nextY };
+    if (pointInWalkable(nextX, curY, walkableAreas)) return { x: nextX, y: curY };
+    if (pointInWalkable(curX, nextY, walkableAreas)) return { x: curX, y: nextY };
+    return { x: curX, y: curY };
+  }
+
   GG.Collision = {
     rectsOverlap,
     pointInCircle,
     resolvePlayerRect,
+    pointInWalkable,
+    resolveWalkableMovement,
   };
 })(window);
